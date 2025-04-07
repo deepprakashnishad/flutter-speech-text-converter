@@ -1,0 +1,57 @@
+# Flutter/Dart/Pub related
+.dart_tool/
+.packages
+.pub-cache/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.melos_tool/
+generated_plugin_registrant.dart
+
+# IntelliJ related
+*.iml
+.idea/
+*.ipr
+*.iws
+
+# VS Code related
+.vscode/
+
+# Mac OS
+.DS_Store
+
+# Android/Gradle
+**/android/.gradle
+**/android/captures/
+**/android/.idea
+**/android/local.properties
+**/android/.settings
+**/android/build/
+
+# iOS/Xcode
+**/ios/Flutter/Generated.xcconfig
+**/ios/.generated/
+**/ios/Pods/
+**/ios/Runner.xcworkspace/
+**/ios/build/
+**/ios/.symlinks/
+**/ios/.flutter-plugins
+**/ios/.flutter-plugins-dependencies
+**/ios/.dart_tool/
+
+# Web related
+**/web/.dart_tool/
+**/web/build/
+
+# Other
+*.log
+*.lock
+*.tmp
+*.swp
+*.bak
+*.old
+*.orig
+*.rej
+
+# Environment variables
+.env
