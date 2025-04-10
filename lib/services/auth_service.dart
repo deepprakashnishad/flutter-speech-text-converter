@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AuthService {
   Future<User> signup(String name, String email, String mobile, String password) async {
     final response = await http.post(
-      Uri.parse(epSignUp),
+      Uri.parse(epSignUpUrl),
       body: {
         'n': name,
         'e': email,
@@ -20,7 +20,7 @@ class AuthService {
 
   Future<Map<String, dynamic>> login(String username, String password) async {
     final response = await http.post(
-      Uri.parse(epLogin),
+      Uri.parse(epLoginUrl),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'username': username,

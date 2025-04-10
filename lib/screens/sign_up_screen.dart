@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import '../providers/auth_provider.dart';
 import '../utils/snackbar_helper.dart';
+import 'package:getwidget/getwidget.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'login_screen.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
@@ -53,31 +55,34 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Sign Up")),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Name')),
-            TextField(controller: _emailController, decoration: const InputDecoration(labelText: 'Email')),
-            TextField(controller: _mobileController, decoration: const InputDecoration(labelText: 'Mobile')),
-            TextField(controller: _passwordController, decoration: const InputDecoration(labelText: 'Password'), obscureText: true),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: isLoading ? null : _signUp,
-              child: isLoading ? const CircularProgressIndicator() : const Text('Sign Up'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                );
-              },
-              child: const Text("Don't have an account? Sign Up"),
-            ),
-          ],
+      body: GFCard(
+        boxFit: BoxFit.contain,
+        content: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Name')),
+              TextField(controller: _emailController, decoration: const InputDecoration(labelText: 'Email')),
+              TextField(controller: _mobileController, decoration: const InputDecoration(labelText: 'Mobile')),
+              TextField(controller: _passwordController, decoration: const InputDecoration(labelText: 'Password'), obscureText: true),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: isLoading ? null : _signUp,
+                child: isLoading ? const CircularProgressIndicator() : const Text('Sign Up'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  );
+                },
+                child: const Text("Don't have an account? Sign Up"),
+              ),
+            ],
+          ),
         ),
-      ),
+      )
     );
   }
 }

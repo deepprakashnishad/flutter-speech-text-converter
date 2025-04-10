@@ -10,7 +10,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthState(isLoading: true);
     try {
       final response = await http.post(
-        Uri.parse(epLogin),
+        Uri.parse(epLoginUrl),
         body: {'email': email, 'password': password},
       );
       if (response.statusCode == 200) {
@@ -28,7 +28,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthState(isLoading: true);
     try {
       final response = await http.post(
-        Uri.parse(epSignUp),
+        Uri.parse(epSignUpUrl),
         body: {'email': email, 'password': password},
       );
       if (response.statusCode == 200) {

@@ -7,7 +7,7 @@ class AIService {
     try {
 
       final response = await http.post(
-        Uri.parse(epContentGeneration),
+        Uri.parse(epContentGenerationUrl),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'prompt': inputText}),
       );
@@ -24,6 +24,23 @@ class AIService {
       }
     } catch (e) {
       return 'Error: $e';
+    }
+  }
+
+  static Future<Map<String, dynamic>> generate({
+    required String idea,
+    required String tone,
+  }) async {
+    final response = await http.post(
+      Uri.parse("http://localhost:1337/api/generate-script"), // Replace with your Sails.js endpoint
+      headers: {"Content-Type": "application/json"},
+      body: json.encode({"idea": idea, "tone": tone}),
+    );
+
+    if (response.statusCode == 200) {
+      return json.decode(response.body);
+    } else {
+      throw Exception("Failed to fetch script");
     }
   }
 }

@@ -12,7 +12,7 @@ class AiResponseNotifier extends StateNotifier<AsyncValue<String>> {
     state = const AsyncValue.loading();
     try {
       final response = await http.post(
-        Uri.parse(epContentGeneration),
+        Uri.parse(epContentGenerationUrl),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'prompt': inputText}),
       );

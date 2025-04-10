@@ -8,6 +8,9 @@ Map<String, String> apiBaseUrls = {
 
 String get baseUrl => apiBaseUrls[environment]!;
 
-String get epContentGeneration => "$baseUrl/ai/generateContent";
-String get epSignUp => "$baseUrl/UserLogin";
-String get epLogin => "$baseUrl/UserLogin/login";
+String get epContentGenerationUrl => "$baseUrl/ai/generateContent";
+String get epReelsScriptGenerationUrl => "$baseUrl/youtube/generateScript";
+String get epReelsGetScriptsUrl => "$baseUrl/youtube/getScripts?page={page}&limit={limit}";
+
+String get epSignUpUrl => "$baseUrl/UserLogin";
+String get epLoginUrl => "$baseUrl/UserLogin/login";

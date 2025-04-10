@@ -8,6 +8,16 @@ final authServiceProvider = Provider((ref) => AuthService());
 
 final userProvider = StateProvider<User?>((ref) => null);
 
+final isLoggedInProvider = Provider<bool>((ref) {
+  final user = ref.watch(userProvider);
+  return user?.token != null;
+});
+
+final authTokenProvider = Provider<String?>((ref) {
+  final user = ref.watch(userProvider);
+  return user?.token;
+});
+
 final authControllerProvider = Provider((ref) {
   final authService = ref.read(authServiceProvider);
   return AuthController(ref, authService);
@@ -59,11 +69,15 @@ class AuthController {
 
   Future<void> loadUserFromLocal() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token');
+    final token = prefs.getString('token');
     final name = prefs.getString('name');
     final email = prefs.getString('email');
     final mobile = prefs.getString('mobile');
     final id = prefs.getString('id');
+
+    if(token == null){
+      return;
+    }
 
     ref.read(userProvider.notifier).state = User.fromJson({
       "t": token,

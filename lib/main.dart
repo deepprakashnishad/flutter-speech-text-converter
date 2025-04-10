@@ -2,11 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getwidget/getwidget.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+import 'package:voice_notes_ai/providers/auth_provider.dart';
+import 'package:voice_notes_ai/screens/splash_screen.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'screens/home_screen.dart';
 
-void main() {
-  runApp(const ProviderScope(child: VoiceNotesAIApp()));
+void main() async{
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+
+  // Preserve splash
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // Create container and load user
+  final container = ProviderContainer();
+  final authController = container.read(authControllerProvider);
+  await authController.loadUserFromLocal();
+
+  // Pass container to ProviderScope
+  runApp(ProviderScope(
+    parent: container,
+    child: const VoiceNotesAIApp(),
+  ));
 }
 
 class VoiceNotesAIApp extends StatelessWidget {
@@ -44,7 +60,7 @@ class VoiceNotesAIApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }

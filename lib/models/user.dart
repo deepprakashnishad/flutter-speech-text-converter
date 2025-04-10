@@ -18,6 +18,6 @@ class User {
     name: json['n'],
     email: json['e'],
     mobile: json['m'],
-    token: json['token'],
+    token: json['t'],
   );
 }
