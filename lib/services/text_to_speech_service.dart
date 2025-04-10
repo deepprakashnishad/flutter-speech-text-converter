@@ -13,7 +13,9 @@ class TextToSpeechService {
   void _initTts() async {
     await _flutterTts.setLanguage("en-US");
     await _flutterTts.setPitch(1.0);
+    await _flutterTts.setVolume(1.0);
     await _flutterTts.setSpeechRate(0.5); // optional: adjust speed
+    await _flutterTts.setVoice({"name": "en-in-x-enc-local", "locale": "en-IN"});
   }
 
   Future<void> speak(String text, WidgetRef ref) async {
