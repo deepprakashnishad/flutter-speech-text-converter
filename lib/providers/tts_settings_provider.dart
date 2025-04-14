@@ -117,6 +117,7 @@ final availableVoicesProvider = FutureProvider<List<Object?>>((ref) async {
       .whereType<Map<Object?, Object?>>() // Ensure we're working with Maps
       .map((voiceMap) => voiceMap.cast<String, dynamic>()) // Convert to Map<String, dynamic>
       .where((voice) {
+    final name = voice['name']?.toString().toLowerCase();    
     final locale = voice['locale']?.toString().toLowerCase();
     final isHighQuality = voice['quality']?.toString() == 'high';
     final isOffline = voice['network_required'] == false || voice['feature'] == 'embedded';
