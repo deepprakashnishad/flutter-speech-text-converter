@@ -25,7 +25,7 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 3)); // Simulating a delay (e.g. checking token, etc.)
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const SettingsScreen()), // Replace with your home screen
+      MaterialPageRoute(builder: (context) => const ScriptInputScreen()), // Replace with your home screen
       // MaterialPageRoute(builder: (context) => const ScriptInputScreen()), // Replace with your home screen
     );
   }

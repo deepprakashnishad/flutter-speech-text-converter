@@ -48,11 +48,12 @@ class LoginScreen extends ConsumerWidget {
                       title: 'Login Successful',
                       contentType: ContentType.success,
                     );
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const HomeScreen()),
+                    );
                     WidgetsBinding.instance.addPostFrameCallback((_){
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (context) => const HomeScreen()),
-                      );
+
                     });
                   } else {
                     showAwesomeSnackBar(
@@ -66,6 +67,7 @@ class LoginScreen extends ConsumerWidget {
               ),
               TextButton(
                 onPressed: () {
+                  Navigator.pop(context);
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(builder: (context) => const SignUpScreen()),

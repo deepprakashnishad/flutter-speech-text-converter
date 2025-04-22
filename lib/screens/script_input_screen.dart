@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:getwidget/getwidget.dart';
 import 'package:voice_notes_ai/screens/my_scripts_screen.dart';
+import 'package:voice_notes_ai/screens/script_list_screen.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/script_provider.dart';
@@ -22,6 +23,21 @@ final List<Map<String, String>> toneOptions = [
   {"emoji": "🤯", "name": "Mind-blowing"},
 ];
 
+final List<Map<String, String>> languageOptions = [
+  {"value": "hindi", "name": "Hindi"},
+  {"value": "english", "name": "English"},
+  {"value": "marathi", "name": "Marathi"},
+  {"value": "spanish", "name": "Spanish"},
+  {"value": "german", "name": "German"},
+  {"value": "french", "name": "French"}
+];
+
+final List<Map<String, String>> videoLengthOptions = [
+  {"value": "30 secs", "name": "30 Seconds"},
+  {"value": "45 secs", "name": "45 Seconds"},
+  {"value": "60 secs", "name": "1 minute"},
+];
+
 class ScriptInputScreen extends ConsumerStatefulWidget {
   const ScriptInputScreen({super.key});
 
@@ -32,6 +48,7 @@ class ScriptInputScreen extends ConsumerStatefulWidget {
 class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
   late stt.SpeechToText _speech;
   bool _isListening = false;
+
   final TextEditingController _ideaController = TextEditingController();
 
   @override
@@ -62,6 +79,9 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
   @override
   Widget build(BuildContext context) {
     final tone = ref.watch(selectedToneProvider);
+    final language = ref.watch(selectedLanguageProvider);
+    final videoLength = ref.watch(selectedVideoLengthProvider);
+    bool _isLoading = ref.watch(isLoadingProvider);
     final token = ref.watch(authTokenProvider);
     if (token == null) {
       if (mounted) {
@@ -81,7 +101,7 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const MyScriptsScreen()),
+                MaterialPageRoute(builder: (_) => const ScriptListScreen()),
               );
             },
           ),
@@ -98,38 +118,47 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
           )
         ]
       ),
-      body: Padding(
+      body: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
+            /// 🎙️ Video Idea Input
             Text("🎙️ What's your video about?",
-                style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w500)
+                style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600)
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
-            /// 👇 Text field with mic button
-            Stack(
-              alignment: Alignment.centerRight,
-              children: [
-                GFTextField(
-                  controller: _ideaController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: "E.g., When your friend ignores your texts but is active online"
-                  ),
+            Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    TextField(
+                      controller: _ideaController,
+                      maxLines: 4,
+                      style: GoogleFonts.poppins(),
+                      decoration: const InputDecoration(
+                        hintText: "E.g., When your friend ignores your texts but is active online",
+                        border: InputBorder.none,
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        _isListening ? Icons.mic : Icons.mic_none,
+                        color: _isListening ? Colors.red : Colors.deepPurpleAccent,
+                        size: 28,
+                      ),
+                      onPressed: _listen,
+                    ),
+                  ],
                 ),
-                IconButton(
-                  icon: Icon(
-                    _isListening ? Icons.mic : Icons.mic_none,
-                    color: _isListening ? Colors.red : Colors.grey,
-                  ),
-                  onPressed: _listen,
-                ),
-              ],
+              ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             Text("🎭 Choose a tone:",
                 style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w500)
             ),
@@ -143,10 +172,46 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
                   child: Text("${t['emoji']} ${t['name']}", style: GoogleFonts.poppins()),
                 );
               }).toList(),
+
               dropdownButtonColor: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            const Spacer(),
+            SizedBox(height: 24,),
+            Text("🌐 Language:",
+                style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600)
+            ),
+            GFDropdown<String>(
+              value: language,
+              onChanged: (value) => ref.read(selectedLanguageProvider.notifier).state = value!,
+              items: languageOptions.map((t) {
+                return DropdownMenuItem(
+                  value: t["value"],
+                  child: Text("\ ${t['name']}", style: GoogleFonts.poppins()),
+                );
+              }).toList(),
+              dropdownButtonColor: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            SizedBox(height: 24,),
+            /// ⏱️ Video Length
+            Text("⏱️ Video Duration:",
+                style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600)
+            ),
+            GFDropdown<String>(
+              value: videoLength,
+              onChanged: (value) => ref.read(selectedVideoLengthProvider.notifier).state = value!,
+              items: videoLengthOptions.map((t) {
+                return DropdownMenuItem(
+                  value: t["value"],
+                  child: Text("${t['name']}", style: GoogleFonts.poppins()),
+                );
+              }).toList(),
+              dropdownButtonColor: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            const SizedBox(height: 24,),
+            _isLoading?
+            CircularProgressIndicator():
             GFButton(
               onPressed: () async {
                 final idea = _ideaController.text.trim();
@@ -164,7 +229,7 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
                   return;
                 }
 
-                await ref.read(scriptProvider.notifier).generateScript(idea, tone, context);
+                await ref.read(scriptProvider.notifier).generateScript(idea, tone, language, videoLength, context);
               },
               text: "Generate Script",
               color: Colors.deepPurple,
@@ -174,7 +239,7 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
             )
           ],
         ),
-      ),
+      )),
     );
   }
 }

@@ -8,6 +8,8 @@ final authServiceProvider = Provider((ref) => AuthService());
 
 final userProvider = StateProvider<User?>((ref) => null);
 
+final isLoadingProvider = StateProvider<bool>((ref)=>false);
+
 final isLoggedInProvider = Provider<bool>((ref) {
   final user = ref.watch(userProvider);
   return user?.token != null;
@@ -80,7 +82,7 @@ class AuthController {
     }
 
     ref.read(userProvider.notifier).state = User.fromJson({
-      "t": token,
+      "token": token,
       "n": name,
       "e": email,
       "m": mobile,

@@ -19,18 +19,22 @@ class AuthService {
   }
 
   Future<Map<String, dynamic>> login(String username, String password) async {
-    final response = await http.post(
-      Uri.parse(epLoginUrl),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'username': username,
-        'password': password,
-      }),
-    );
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      // Save token/user info if needed
-      return data is Map<String, dynamic> ? data : {};
+    try{
+      final response = await http.post(
+        Uri.parse(epLoginUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'username': username,
+          'password': password,
+        }),
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        // Save token/user info if needed
+        return data is Map<String, dynamic> ? data : {};
+      }
+    }catch(e){
+     print(e);
     }
     return {};
   }
