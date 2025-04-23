@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:voice_notes_ai/screens/script_input_screen.dart';
 import 'package:voice_notes_ai/screens/settings_screen.dart';
+import 'package:voice_notes_ai/screens/video_downloader_screen.dart';
 
 import 'home_screen.dart';
 
@@ -25,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 3)); // Simulating a delay (e.g. checking token, etc.)
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const ScriptInputScreen()), // Replace with your home screen
+      MaterialPageRoute(builder: (context) => const VideoDownloader()), // Replace with your home screen
       // MaterialPageRoute(builder: (context) => const ScriptInputScreen()), // Replace with your home screen
     );
   }

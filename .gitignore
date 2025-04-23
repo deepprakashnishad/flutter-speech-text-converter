@@ -55,3 +55,4 @@ generated_plugin_registrant.dart
 
 # Environment variables
 .env
+.qodo

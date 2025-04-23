@@ -48,7 +48,7 @@ class LoginScreen extends ConsumerWidget {
                       title: 'Login Successful',
                       contentType: ContentType.success,
                     );
-                    Navigator.pushReplacement(
+                    Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const HomeScreen()),
                     );

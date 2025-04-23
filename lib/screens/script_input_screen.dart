@@ -7,6 +7,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:getwidget/getwidget.dart';
 import 'package:voice_notes_ai/screens/my_scripts_screen.dart';
 import 'package:voice_notes_ai/screens/script_list_screen.dart';
+import 'package:voice_notes_ai/screens/video_downloader_screen.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/script_provider.dart';
@@ -96,6 +97,15 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
         title: Text("ScriptDrop 🎬", style: GoogleFonts.poppins(fontSize: 20)),
         backgroundColor: Colors.deepPurple,
         actions: [
+          IconButton(
+            icon: Icon(Icons.cloud_download, color: Colors.white),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const VideoDownloader()),
+              );
+            },
+          ),
           IconButton(
             icon: Icon(Icons.list_alt_sharp, color: Colors.white),
             onPressed: () {
