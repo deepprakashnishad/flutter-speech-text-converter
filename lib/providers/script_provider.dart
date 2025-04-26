@@ -80,9 +80,7 @@ class ScriptNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>> {
   Future<void> generateScript(String idea, String tone, String language,
       String videoLength, BuildContext context) async {
     final token = ref.read(authTokenProvider);
-    if(token == null){
-      return;
-    }
+
     state = const AsyncLoading();
     try {
       ref.read(isLoadingProvider.notifier).state = true;

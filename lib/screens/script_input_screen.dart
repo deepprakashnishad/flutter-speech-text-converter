@@ -83,22 +83,14 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
     final language = ref.watch(selectedLanguageProvider);
     final videoLength = ref.watch(selectedVideoLengthProvider);
     bool _isLoading = ref.watch(isLoadingProvider);
-    final token = ref.watch(authTokenProvider);
-    if (token == null) {
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
-      }
-    }
+    final isLoggedIn = ref.watch(isLoggedInProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text("ScriptDrop 🎬", style: GoogleFonts.poppins(fontSize: 20)),
-        backgroundColor: Colors.deepPurple,
         actions: [
           IconButton(
-            icon: Icon(Icons.cloud_download, color: Colors.white),
+            icon: Icon(Icons.cloud_download),
             onPressed: () {
               Navigator.push(
                 context,
@@ -107,21 +99,36 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
             },
           ),
           IconButton(
-            icon: Icon(Icons.list_alt_sharp, color: Colors.white),
+            icon: Icon(Icons.list_alt_sharp),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ScriptListScreen()),
-              );
+              if(isLoggedIn){
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ScriptListScreen()),
+                );
+              }else{
+                AwesomeSnackbarContent(
+                  title: 'Sign In Required',
+                  message: 'Please login to save the scripts',
+                  contentType: ContentType.failure,
+                );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
+              }
+
             },
           ),
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white,),
+            icon: isLoggedIn?
+              const Icon(Icons.logout):
+              const Icon(Icons.login),
             onPressed: () async {
               await ref.read(authControllerProvider).logout();
               Navigator.pushAndRemoveUntil(
                 context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
+                MaterialPageRoute(builder: (_) => LoginScreen()),
                     (route) => false,
               );
             },
@@ -235,14 +242,13 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
                       contentType: ContentType.failure,
                     ),
                   );
-                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
                   return;
                 }
-
-                await ref.read(scriptProvider.notifier).generateScript(idea, tone, language, videoLength, context);
+                await ref.read(scriptProvider.notifier).generateScript(
+                    idea, tone, language, videoLength, context);
               },
               text: "Generate Script",
-              color: Colors.deepPurple,
+              color: Colors.purple,
               fullWidthButton: true,
               size: GFSize.LARGE,
               shape: GFButtonShape.pills,

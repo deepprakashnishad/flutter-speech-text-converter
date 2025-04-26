@@ -1,3 +1,5 @@
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:open_filex/open_filex.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,7 @@ class VideoDownloader extends ConsumerStatefulWidget {
 class _VideoDownloaderState extends ConsumerState<VideoDownloader> {
   final TextEditingController _urlController = TextEditingController();
   String? _selectedFormatId;
+  Map<String, String> _downloadedFormats = {};
 
   @override
   void dispose() {
@@ -27,20 +30,11 @@ class _VideoDownloaderState extends ConsumerState<VideoDownloader> {
     return url.startsWith('http://') || url.startsWith('https://');
   }
 
-  void _showToast(String message) {
-
-    /*Fluttertoast.showToast(
-      msg: message,
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
-      backgroundColor: Colors.black54,
-      textColor: Colors.white,
-    );*/
-  }
-
   @override
   Widget build(BuildContext context) {
     final downloadState = ref.watch(downloadProvider);
+    final videoInfoAsync = ref.watch(videoInfoProvider(_urlController.text.trim()));
+    final isLoading = videoInfoAsync.isLoading;
 
     return Scaffold(
       appBar: AppBar(
@@ -57,49 +51,53 @@ class _VideoDownloaderState extends ConsumerState<VideoDownloader> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            TextField(
-              controller: _urlController,
-              decoration: InputDecoration(
-                labelText: 'Enter Video URL',
-                hintText: 'https://youtube.com/watch?v=...',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _urlController,
+                      decoration: InputDecoration(
+                        labelText: 'Enter Video URL',
+                        hintText: 'https://youtube.com/watch?v=...',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.paste),
+                          onPressed: () async {
+                            final data = await Clipboard.getData('text/plain');
+                            if (data != null && data.text != null) {
+                              _urlController.text = data.text!;
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    isLoading? const CircularProgressIndicator():ElevatedButton(
+                        onPressed: () {
+                          String value = _urlController.text.trim();
+                          if (_isValidUrl(value) && value.isNotEmpty) {
+                            ref.read(selectedUrlProvider.notifier).state = value;
+                          }
+                        },
+                        child: Text("Get Info")
+                    ),
+                  ],
                 ),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.paste),
-                  onPressed: () async {
-                    final data = await Clipboard.getData('text/plain');
-                    if (data != null && data.text != null) {
-                      _urlController.text = data.text!;
-                      if (_isValidUrl(data.text!)) {
-                        ref.invalidate(videoInfoProvider(data.text!));
-                      }
-                    }
-                  },
-                ),
-              ),
-              onChanged: (value) {
-                if (_isValidUrl(value)) {
-                  ref.invalidate(videoInfoProvider(value));
-                }
-              },
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () {
-                String value = _urlController.text;
-                if (_isValidUrl(value)) {
-                  ref.invalidate(videoInfoProvider(value));
-                }
-              },
-              child: Text("Get Info")
+              )
             ),
             const SizedBox(height: 20),
             Expanded(
               child: Consumer(
                 builder: (context, ref, child) {
-                  final videoInfoAsync = ref.watch(
-                      videoInfoProvider(_urlController.text.trim()));
+                  final selectedUrl = ref.watch(selectedUrlProvider);
+                  if(selectedUrl == ""){
+                    return Text("Please enter a valid video url");
+                  }
+                  final videoInfoAsync = ref.watch(videoInfoProvider(selectedUrl));
 
                   return videoInfoAsync.when(
                     loading: () => _urlController.text.trim().isEmpty
@@ -124,27 +122,36 @@ class _VideoDownloaderState extends ConsumerState<VideoDownloader> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (info['thumbnail'] != null)
-                              Center(
-                                child: Image.network(
-                                  info['thumbnail'],
-                                  height: 180,
-                                  fit: BoxFit.cover,
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  children: [
+                                    if (info['thumbnail'] != null)
+                                      Center(
+                                        child: Image.network(
+                                          info['thumbnail'],
+                                          height: 180,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      info['title'] ?? 'Untitled',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'Duration: ${_formatDuration(info['duration'])}',
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            const SizedBox(height: 16),
-                            Text(
-                              info['title'] ?? 'Untitled',
-                              style: GoogleFonts.poppins(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Duration: ${_formatDuration(info['duration'])}',
-                              style: GoogleFonts.poppins(
-                                color: Colors.grey[600],
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -160,22 +167,42 @@ class _VideoDownloaderState extends ConsumerState<VideoDownloader> {
                               return Card(
                                 margin: const EdgeInsets.only(bottom: 8),
                                 child: RadioListTile<String>(
-                                  title: Column(
+                                  title: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        '${format['resolution']} (${format['format_note']})',
-                                        style: GoogleFonts.poppins(
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              '${format['resolution']} (${format['format_note']})',
+                                              style: GoogleFonts.poppins(
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            Text(
+                                              '${_formatFileSize(format['filesize'])} • ${format['ext'].toUpperCase()} • ${format['fps']}fps',
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                color: Colors.grey[600],
+                                              ),
+                                            ),
+                                          ],
+                                        )
                                       ),
-                                      Text(
-                                        '${_formatFileSize(format['filesize'])} • ${format['ext'].toUpperCase()} • ${format['fps']}fps',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 12,
-                                          color: Colors.grey[600],
-                                        ),
-                                      ),
+                                      /*IconButton(
+                                        icon: const Icon(Icons.download_for_offline_rounded),
+                                        tooltip: 'Download',
+                                        onPressed: () async {
+                                          ref
+                                          .read(downloadProvider.notifier)
+                                          .downloadVideo(
+                                            _urlController.text.trim(),
+                                            _selectedFormatId!,
+                                          );
+                                        },
+                                      )*/
                                     ],
                                   ),
                                   value: format['format_id'],
@@ -222,30 +249,22 @@ class _VideoDownloaderState extends ConsumerState<VideoDownloader> {
                             if (downloadState is DownloadSuccess)
                               Column(
                                 children: [
-                                  const Icon(Icons.check_circle, color: Colors.green, size: 48),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Download Complete!',
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Saved to: ${downloadState.result['local_path']}',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 8),
                                   ElevatedButton(
-                                    onPressed: () {
-                                      // Open file location
+                                    onPressed: () async {
+                                      try{
+                                        String path = downloadState.result['local_path'];
+                                        final result = await OpenFilex.open(path);
+                                        print('Open Result: ${result.message}');
+                                      }catch(e){
+                                        AwesomeSnackbarContent(
+                                          title: 'Oops!',
+                                          message: 'Could not open your file',
+                                          contentType: ContentType.failure,
+                                        );
+                                      }
+
                                     },
-                                    child: Text('Open File Location'),
+                                    child: Text('Open File'),
                                   ),
                                 ],
                               ),

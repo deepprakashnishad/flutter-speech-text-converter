@@ -74,10 +74,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => const LoginScreen()),
+                    MaterialPageRoute(builder: (context) => LoginScreen()),
                   );
                 },
-                child: const Text("Don't have an account? Sign Up"),
+                child: const Text("Existing User? Sign In"),
               ),
             ],
           ),

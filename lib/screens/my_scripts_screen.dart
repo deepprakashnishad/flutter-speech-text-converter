@@ -38,7 +38,7 @@ class _MyScriptsScreenState extends ConsumerState<MyScriptsScreen> {
     if (token == true) {
       if (mounted) {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          MaterialPageRoute(builder: (_) => LoginScreen()),
         );
       }
     }

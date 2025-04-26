@@ -56,7 +56,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (token == null || token.isEmpty) {
       if (mounted) {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          MaterialPageRoute(builder: (_) => LoginScreen()),
         );
       }
     }
@@ -95,7 +95,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 await ref.read(authControllerProvider).logout();
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  MaterialPageRoute(builder: (_) => LoginScreen()),
                       (route) => false,
                 );
               },
@@ -114,7 +114,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     boxFit: BoxFit.cover,
                     title: GFListTile(
                       avatar: const GFAvatar(
-                        backgroundImage: AssetImage('assets/images/mic.png'), // Optional image
+                        child: Icon(Icons.mic),// Optional image
                       ),
                       title: Text("Start Speaking", style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.bold)),
                       subTitleText: 'Tap the button below to convert speech to AI-powered content',

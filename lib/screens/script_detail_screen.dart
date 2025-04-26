@@ -21,7 +21,6 @@ class ScriptDetailsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text("🎬 Script Preview", style: GoogleFonts.poppins()),
-        backgroundColor: Colors.deepPurple,
         actions: [
           IconButton(
             icon: const Icon(Icons.copy),

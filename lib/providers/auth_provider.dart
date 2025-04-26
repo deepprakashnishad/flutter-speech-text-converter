@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/auth_state.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
 import '../utils/email_mobile_validator.dart';
@@ -24,6 +25,51 @@ final authControllerProvider = Provider((ref) {
   final authService = ref.read(authServiceProvider);
   return AuthController(ref, authService);
 });
+
+final authStateProvider =
+StateNotifierProvider<AuthNotifier, AuthState>((ref) {
+  final authService = ref.read(authServiceProvider);
+  return AuthNotifier(ref, authService);
+});
+
+class AuthNotifier extends StateNotifier<AuthState> {
+  final Ref ref;
+  final AuthService _authService;
+
+  AuthNotifier(this.ref, this._authService) : super(AuthInitial());
+
+  Future<void> login(String username, String password) async {
+    state = AuthLoading();
+    try {
+      final userMap = await _authService.login(
+        processUsername(username),
+        password,
+      );
+
+      if (userMap is Map<String, dynamic>) {
+        final user = User.fromJson(userMap);
+        ref.read(userProvider.notifier).state = user;
+        await saveUserToLocal(user);
+        state = AuthSuccess(user);
+      } else {
+        state = AuthFailure("Invalid response format");
+      }
+    } catch (e) {
+      state = AuthFailure("Login failed: ${e.toString()}");
+    }
+  }
+
+  Future<void> saveUserToLocal(User user) async {
+    final prefs = await SharedPreferences.getInstance();
+    prefs.setString('token', user.token);
+    prefs.setString('name', user.name);
+    prefs.setString('email', user.email);
+    prefs.setString('mobile', user.mobile);
+    prefs.setString('id', user.id);
+  }
+
+// Optionally, you can expose logout and signup here too
+}
 
 class AuthController {
   final Ref ref;

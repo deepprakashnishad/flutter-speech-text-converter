@@ -14,7 +14,7 @@ class ScriptApi {
     required String tone,
     required String language,
     required String videoLength,
-    required String token
+    required String? token
   }) async {
     final response = await http.post(
       Uri.parse(epReelsScriptGenerationUrl), // Replace with your Sails.js endpoint
@@ -22,7 +22,12 @@ class ScriptApi {
         "Content-Type": "application/json",
         'Authorization': 'Bearer $token'
       },
-      body: json.encode({"idea": idea, "tone": tone}),
+      body: json.encode({
+        "idea": idea,
+        "tone": tone,
+        "language": language,
+        "videoLength": videoLength
+      }),
     );
 
     if (response.statusCode == 200) {

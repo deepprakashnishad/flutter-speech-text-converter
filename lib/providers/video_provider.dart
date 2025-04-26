@@ -5,6 +5,8 @@ import 'package:voice_notes_ai/utils/config.dart';
 
 final apiServiceProvider = Provider((ref) => VideoService());
 
+final selectedUrlProvider = StateProvider<String>((ref) => '');
+
 final videoInfoProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>, String>((ref, url) async {
   final apiService = ref.read(apiServiceProvider);

@@ -49,7 +49,6 @@ class _ScriptListScreenState extends ConsumerState<ScriptListScreen> {
             fontSize: 22,
           ),
         ),
-        backgroundColor: Colors.deepPurple,
         centerTitle: true,
         elevation: 0,
         actions: [

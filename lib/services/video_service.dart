@@ -6,12 +6,19 @@ import '../utils/config.dart';
 class VideoService {
 
   Future<Map<String, dynamic>> getVideoInfo(String url) async {
-    final response = await http.get(Uri.parse('$vidDownLoaderBaseUrl/info?url=$url'));
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
-    } else {
-      throw Exception('Failed to load video info');
+    try{
+      Uri mUrl = Uri.parse('$vidDownLoaderBaseUrl/info?url=$url');
+      final response = await http.get(mUrl);
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        Map<String, dynamic> error = json.decode(response.body);
+        throw Exception(error['error']);
+      }
+    }catch(e){
+      throw Exception(e);
     }
+
   }
 
   Future<Map<String, dynamic>> downloadVideo(

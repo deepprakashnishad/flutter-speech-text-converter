@@ -19,9 +19,10 @@ class AuthService {
   }
 
   Future<Map<String, dynamic>> login(String username, String password) async {
+    var authUrl = epLoginUrl;
     try{
       final response = await http.post(
-        Uri.parse(epLoginUrl),
+        Uri.parse(authUrl),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'username': username,
