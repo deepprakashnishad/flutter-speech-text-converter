@@ -1,11 +1,12 @@
 // screens/script_list_screen.dart
+import 'package:filmmate/screens/script_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:getwidget/getwidget.dart';
-import 'package:voice_notes_ai/screens/script_detail_screen.dart';
 import '../models/script.dart';
 import '../providers/script_provider.dart';
+import '../widgets/banner_ad_widget.dart';
 
 class ScriptListScreen extends ConsumerStatefulWidget {
   const ScriptListScreen({super.key});
@@ -16,7 +17,7 @@ class ScriptListScreen extends ConsumerStatefulWidget {
 
 class _ScriptListScreenState extends ConsumerState<ScriptListScreen> {
   final ScrollController _scrollController = ScrollController();
-
+  final adInterval = 5;
   @override
   void initState() {
     super.initState();
@@ -39,6 +40,7 @@ class _ScriptListScreenState extends ConsumerState<ScriptListScreen> {
   @override
   Widget build(BuildContext context) {
     final scriptListAsync = ref.watch(scriptListProvider);
+
 
     return Scaffold(
       appBar: AppBar(
@@ -82,27 +84,39 @@ class _ScriptListScreenState extends ConsumerState<ScriptListScreen> {
             child: ListView.builder(
               controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: scripts.length + 1, // +1 for loading indicator
+              itemCount: scripts.length + ((scripts.length + adInterval) ~/ adInterval),
               itemBuilder: (context, index) {
-                if (index < scripts.length) {
-                  final script = scripts[index];
-                  return _ScriptListItem(
-                    script: script,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ScriptDetailsScreen(scriptData: script),
-                      ),
+                const adInterval = 5;
+
+                // Show ad at index 0 and then every (adInterval + 1)th index
+                if (index % (adInterval + 1) == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: SizedBox(
+                      height: 50,
+                      child: BannerAdWidget(),
                     ),
                   );
-                } else {
-                  return ref.watch(scriptListProvider.notifier).hasMore
-                      ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16.0),
-                    child: Center(child: GFLoader(type: GFLoaderType.circle)),
-                  )
-                      : const SizedBox.shrink();
                 }
+
+                // Adjust script index by removing number of ads inserted before this index
+                final scriptIndex = index - ((index + adInterval) ~/ (adInterval + 1));
+
+                // Guard against overflow due to async changes
+                if (scriptIndex >= scripts.length) {
+                  return const SizedBox.shrink();
+                }
+
+                final script = scripts[scriptIndex];
+                return _ScriptListItem(
+                  script: script,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ScriptDetailsScreen(scriptData: script),
+                    ),
+                  ),
+                );
               },
             ),
           );

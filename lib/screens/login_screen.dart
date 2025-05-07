@@ -1,8 +1,7 @@
+import 'package:filmmate/screens/script_input_screen.dart';
+import 'package:filmmate/screens/sign_up_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voice_notes_ai/screens/home_screen.dart';
-import 'package:voice_notes_ai/screens/script_input_screen.dart';
-import 'package:voice_notes_ai/screens/sign_up_screen.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import '../providers/auth_provider.dart';
 import '../utils/snackbar_helper.dart';

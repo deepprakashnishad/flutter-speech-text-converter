@@ -1,5 +1,5 @@
 import 'package:http/http.dart' as http;
-import 'package:voice_notes_ai/utils/config.dart';
+import '../../utils/config.dart';
 import 'auth_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

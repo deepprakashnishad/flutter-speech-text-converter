@@ -1,7 +1,51 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voice_notes_ai/services/file_service.dart';
-import 'package:voice_notes_ai/services/video_service.dart';
-import 'package:voice_notes_ai/utils/config.dart';
+
+import '../services/file_service.dart';
+import '../services/storage_service.dart';
+import '../services/video_service.dart';
+import '../utils/config.dart';
+
+final storageServiceProvider = Provider((ref) => StorageService());
+
+class DownloadedVideosNotifier extends StateNotifier<List<Map<String, dynamic>>> {
+  final StorageService _storageService;
+
+  DownloadedVideosNotifier(this._storageService) : super([]) {
+    _loadVideos();
+  }
+
+  Future<void> _loadVideos() async {
+    print('Loading videos from storage...');
+    try {
+      final videos = await _storageService.getDownloadedVideos();
+      print('Loaded ${videos.length} videos');
+      state = videos;
+    } catch (e) {
+      print('Error loading videos: $e');
+      state = [];
+    }
+  }
+
+  Future<void> addVideo(Map<String, dynamic> video) async {
+    final newState = [...state, video];
+    state = newState;
+    await _storageService.saveDownloadedVideos(newState);
+  }
+
+  Future<void> removeVideo(String path) async {
+    final newState = state.where((v) => v['path'] != path).toList();
+    state = newState;
+    await _storageService.saveDownloadedVideos(newState);
+  }
+
+  Future<void> refresh() async {
+    await _loadVideos();
+  }
+}
+
+final downloadedVideosProvider = StateNotifierProvider<DownloadedVideosNotifier, List<Map<String, dynamic>>>(
+      (ref) => DownloadedVideosNotifier(ref.read(storageServiceProvider)),
+);
 
 final apiServiceProvider = Provider((ref) => VideoService());
 

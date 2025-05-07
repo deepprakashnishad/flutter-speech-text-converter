@@ -1,16 +1,17 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:filmmate/screens/script_list_screen.dart';
+import 'package:filmmate/screens/video_downloader_screen.dart';
+import 'package:filmmate/utils/config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:getwidget/getwidget.dart';
-import 'package:voice_notes_ai/screens/my_scripts_screen.dart';
-import 'package:voice_notes_ai/screens/script_list_screen.dart';
-import 'package:voice_notes_ai/screens/video_downloader_screen.dart';
-
 import '../providers/auth_provider.dart';
 import '../providers/script_provider.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../utils/ad_throttle_manager.dart';
+import '../widgets/interstitial_ad_manager.dart';
 import 'login_screen.dart';
 
 final List<Map<String, String>> toneOptions = [
@@ -52,10 +53,40 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
 
   final TextEditingController _ideaController = TextEditingController();
 
+  late BannerAd _bannerAd;
+  bool _isBannerAdReady = false;
+
   @override
   void initState() {
     super.initState();
     _speech = stt.SpeechToText();
+    _loadBannerAd();
+    InterstitialAdManager.loadAd(adUnitId: interstitialAdId);
+  }
+
+  @override
+  void dispose() {
+    _bannerAd.dispose();
+    super.dispose();
+  }
+
+  void _loadBannerAd() {
+    _bannerAd = BannerAd(
+      adUnitId: bannerAdId,  // Replace with your ad unit ID
+      size: AdSize.banner,
+      request: AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          setState(() {
+            _isBannerAdReady = true;
+          });
+        },
+        onAdFailedToLoad: (ad, error) {
+          print('Banner ad failed to load: $error');
+        },
+      ),
+    );
+    _bannerAd.load();
   }
 
   void _listen() async {
@@ -102,10 +133,12 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
             icon: Icon(Icons.list_alt_sharp),
             onPressed: () {
               if(isLoggedIn){
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ScriptListScreen()),
-                );
+                AdThrottleManager.showInterstitialWithThrottle(onProceed: (){
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ScriptListScreen()),
+                  );
+                });
               }else{
                 AwesomeSnackbarContent(
                   title: 'Sign In Required',
@@ -233,26 +266,39 @@ class _ScriptInputScreenState extends ConsumerState<ScriptInputScreen> {
               onPressed: () async {
                 final idea = _ideaController.text.trim();
                 if (idea.isEmpty) {
-                  final snackBar = SnackBar(
-                    elevation: 0,
-                    backgroundColor: Colors.transparent,
-                    content: AwesomeSnackbarContent(
-                      title: 'Oops!',
-                      message: 'Please enter your video idea',
-                      contentType: ContentType.failure,
-                    ),
+                  AwesomeSnackbarContent(
+                    title: 'Oops!',
+                    message: 'Please enter your video idea',
+                    contentType: ContentType.failure,
                   );
                   return;
                 }
-                await ref.read(scriptProvider.notifier).generateScript(
-                    idea, tone, language, videoLength, context);
+                InterstitialAdManager.showAd(
+                  onAdDismissed: () async {
+                    await ref.read(scriptProvider.notifier).generateScript(
+                        idea, tone, language, videoLength, context);
+                  },
+                  onAdFailedToShow: () async {
+                    await ref.read(scriptProvider.notifier).generateScript(
+                        idea, tone, language, videoLength, context);
+                  },
+                );
               },
               text: "Generate Script",
               color: Colors.purple,
               fullWidthButton: true,
               size: GFSize.LARGE,
               shape: GFButtonShape.pills,
-            )
+              textStyle: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              )
+            ),
+            if (_isBannerAdReady)
+              Container(
+                height: 50,
+                child: AdWidget(ad: _bannerAd),
+              )
           ],
         ),
       )),

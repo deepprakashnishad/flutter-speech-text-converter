@@ -1,12 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voice_notes_ai/providers/auth_provider.dart';
-
-import 'package:voice_notes_ai/utils/config.dart';
-import 'package:voice_notes_ai/utils/snackbar_helper.dart';
-
 import '../models/script.dart';
+import '../utils/config.dart';
 
 class ScriptApi {
   static Future<Map<String, dynamic>> generate({

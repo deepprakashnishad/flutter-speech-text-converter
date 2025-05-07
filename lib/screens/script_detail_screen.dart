@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:voice_notes_ai/models/script.dart';
+
+import '../models/script.dart';
 
 class ScriptDetailsScreen extends StatelessWidget {
   final Script scriptData;
@@ -107,7 +108,7 @@ class ScriptDetailsScreen extends StatelessWidget {
     }
     buffer.writeln("\n============================\n");
 
-    final scenes = List<Map<String, dynamic>>.from(data.scene ?? []);
+    final scenes = List<Map<String, dynamic>>.from(data.scene);
     for (var i = 0; i < scenes.length; i++) {
       final scene = scenes[i];
       buffer.writeln("Scene ${i + 1}");

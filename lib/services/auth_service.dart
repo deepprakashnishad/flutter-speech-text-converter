@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:voice_notes_ai/models/user.dart';
-import 'package:voice_notes_ai/utils/config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/user.dart';
+import '../utils/config.dart';
 
 class AuthService {
   Future<User> signup(String name, String email, String mobile, String password) async {
@@ -35,7 +37,9 @@ class AuthService {
         return data is Map<String, dynamic> ? data : {};
       }
     }catch(e){
-     print(e);
+     if (kDebugMode) {
+       print(e);
+     }
     }
     return {};
   }

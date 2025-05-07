@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voice_notes_ai/providers/auth_provider.dart';
 import '../models/script.dart';
 import '../screens/script_detail_screen.dart';
 import '../services/script_api.dart'; // <-- Replace with your Sails.js call
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+
+import 'auth_provider.dart';
 
 final selectedToneProvider = StateProvider<String>((ref) => "Funny");
 final selectedLanguageProvider = StateProvider<String>((ref) => "hindi");

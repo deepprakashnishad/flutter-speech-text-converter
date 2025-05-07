@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'package:filmmate/screens/script_input_screen.dart';
+import 'package:filmmate/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voice_notes_ai/screens/script_input_screen.dart';
-import 'package:voice_notes_ai/screens/settings_screen.dart';
 import '../providers/auth_provider.dart';
 import '../providers/speech_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voice_notes_ai/services/speech_to_text_service.dart';
 import '../../providers/speech_provider.dart'; // assuming you declared speechToTextServiceProvider here
 
 final speechNotifierProvider =

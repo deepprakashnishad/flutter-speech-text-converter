@@ -1,4 +1,4 @@
-package com.example.voice_notes_ai
+package com.goodact.filmmate
 
 import io.flutter.embedding.android.FlutterActivity
 

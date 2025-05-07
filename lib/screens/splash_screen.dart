@@ -1,27 +1,30 @@
 import 'dart:async';
+import 'package:filmmate/screens/script_input_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:voice_notes_ai/screens/script_input_screen.dart';
 import '../utils/config.dart';
-import 'home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen> with WidgetsBindingObserver{
   final String fullText = appName;
   String displayedText = "";
   int charIndex = 0;
-
   Timer? _typingTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _init();
+  }
+
+  void _init(){
     _startTypingAnimation();
 
-    Future.delayed(const Duration(seconds: 4), () {
+    Future.delayed(const Duration(seconds: 2), () {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => ScriptInputScreen()),
@@ -43,8 +46,16 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _init(); // Re-run the splash logic when app resumes
+    }
+  }
+
+  @override
   void dispose() {
     _typingTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 

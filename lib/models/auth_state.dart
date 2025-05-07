@@ -1,4 +1,4 @@
-import 'package:voice_notes_ai/models/user.dart';
+import 'package:filmmate/models/user.dart';
 
 abstract class AuthState {}
 
